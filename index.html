@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime World</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #10101c;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #1c1c2b;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+header h1 {
+  color: #ff4141;
+  margin: 0;
+}
+
+.hero {
+  padding: 55px 20px;
+  text-align: center;
+  background: linear-gradient(120deg, #68151e, #171725);
+}
+
+.hero h2 {
+  font-size: 38px;
+}
+
+main {
+  max-width: 1100px;
+  margin: auto;
+  padding: 20px;
+}
+
+h2 {
+  color: #ff5555;
+}
+
+.player-box {
+  background: #202033;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+}
+
+video {
+  width: 100%;
+  max-height: 500px;
+  background: black;
+  border-radius: 10px;
+}
+
+.upload-area {
+  background: #303047;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 10px;
+}
+
+input {
+  max-width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+}
+
+.episodes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+}
+
+.card {
+  background: #222232;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.thumbnail {
+  height: 120px;
+  background: linear-gradient(135deg, #68151e, #272747);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 45px;
+}
+
+.info {
+  padding: 12px;
+}
+
+.info p {
+  color: #aaa;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+button {
+  background: #e52d3d;
+  color: white;
+  border: none;
+  padding: 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #ff5967;
+}
+
+.play-button {
+  width: 100%;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #aaa;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>ANIME WORLD</h1>
+  <span>WATCH YOUR ANIME</span>
+</header>
+
+<section class="hero">
+  <h2>ANIME WORLD</h2>
+  <p>Your personal anime video platform</p>
+  <p>Action | Fantasy | Adventure</p>
+</section>
+
+<main>
+
+<h2>Video Player</h2>
+
+<div class="player-box">
+
+  <h3 id="videoTitle">Choose an episode</h3>
+
+  <video id="videoPlayer" controls playsinline>
+    Your browser does not support video.
+  </video>
+
+  <div class="upload-area">
+
+    <h3>Add Your Own Videos</h3>
+
+    <p>Choose video files from your device to preview them.</p>
+
+    <input
+      type="file"
+      id="videoUpload"
+      accept="video/*"
+      multiple
+    >
+
+    <hr>
+
+    <h3>Add a Public Video Link</h3>
+
+    <p>Paste a direct video URL from your authorized video hosting.</p>
+
+    <input
+      type="text"
+      id="videoURL"
+      placeholder="Paste video URL here"
+      style="width:100%"
+    >
+
+    <input
+      type="text"
+      id="videoName"
+      placeholder="Episode name"
+      style="width:100%"
+    >
+
+    <button onclick="addOnlineVideo()">Add Online Video</button>
+
+  </div>
+
+</div>
+
+<h2>My Episodes</h2>
+
+<div class="episodes" id="episodeList"></div>
+
+</main>
+
+<footer>
+  <p>ANIME WORLD</p>
+  <p>Created by Me</p>
+</footer>
+
+<script>
+
+const player = document.getElementById("videoPlayer");
+const upload = document.getElementById("videoUpload");
+const episodeList = document.getElementById("episodeList");
+const videoTitle = document.getElementById("videoTitle");
+
+let videos = [];
+
+function addEpisode(name, url, isLocal = false) {
+
+  videos.push({
+    name: name,
+    url: url,
+    isLocal: isLocal
+  });
+
+  showEpisodes();
+
+}
+
+upload.addEventListener("change", function() {
+
+  Array.from(this.files).forEach(file => {
+
+    if (!file.type.startsWith("video/")) return;
+
+    const url = URL.createObjectURL(file);
+
+    addEpisode(file.name, url, true);
+
+  });
+
+  this.value = "";
+
+});
+
+function addOnlineVideo() {
+
+  const url = document.getElementById("videoURL").value.trim();
+
+  const name = document.getElementById("videoName").value.trim();
+
+  if (!url || !name) {
+    alert("Enter an episode name and video URL.");
+    return;
+  }
+
+  try {
+    const parsed = new URL(url);
+
+    if (parsed.protocol !== "https:" &&
+        parsed.protocol !== "http:") {
+      alert("Please enter a valid video URL.");
+      return;
+    }
+
+  } catch {
+    alert("Please enter a valid video URL.");
+    return;
+  }
+
+  addEpisode(name, url, false);
+
+  document.getElementById("videoURL").value = "";
+  document.getElementById("videoName").value = "";
+
+}
+
+function showEpisodes() {
+
+  episodeList.innerHTML = "";
+
+  videos.forEach((video, index) => {
+
+    const card = document.createElement("div");
+
+    card.className = "card";
+
+    const thumbnail = document.createElement("div");
+    thumbnail.className = "thumbnail";
+    thumbnail.textContent = "🎬";
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const title = document.createElement("h3");
+    title.textContent = video.name;
+
+    const button = document.createElement("button");
+    button.className = "play-button";
+    button.textContent = "▶ Play Episode";
+
+    button.addEventListener("click", () => {
+      playEpisode(index);
+    });
+
+    info.appendChild(title);
+    info.appendChild(button);
+
+    card.appendChild(thumbnail);
+    card.appendChild(info);
+
+    episodeList.appendChild(card);
+
+  });
+
+}
+
+function playEpisode(index) {
+
+  const video = videos[index];
+
+  if (!video) return;
+
+  player.src = video.url;
+  videoTitle.textContent = video.name;
+
+  player.play().catch(() => {
+    videoTitle.textContent = video.name + " - Press Play";
+  });
+
+}
+
+window.addEventListener("beforeunload", () => {
+  videos.forEach(video => {
+    if (video.isLocal) URL.revokeObjectURL(video.url);
+  });
+});
+
+</script>
+
+</body>
+</html>
